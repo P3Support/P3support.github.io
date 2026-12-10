@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafePilot P3 Support</title>
+<meta name="description" content="SafePilot P3 self-service support: licenses, charts, SafeCaptain, signal loss and new installations.">
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --ink: #14202b;
+    --muted: #5a6875;
+    --line: #dde3e9;
+    --accent: #0b3d5c;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6eef4;
+    --gold: #a08542;
+    --warn-bg: #fff6e0;
+    --warn-line: #e8cf8a;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161c;
+      --card: #17212a;
+      --ink: #e8eef3;
+      --muted: #9aa9b6;
+      --line: #2a3742;
+      --accent: #5aa7d6;
+      --accent-ink: #0b1a24;
+      --accent-soft: #1d2e3a;
+      --gold: #c9ad6a;
+      --warn-bg: #2b2516;
+      --warn-line: #5c4c22;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    max-width: 680px; margin: 0 auto; padding: 14px 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .bar img { height: 30px; width: auto; }
+  @media (prefers-color-scheme: dark) { .bar img { background: #fff; border-radius: 6px; padding: 3px 6px; height: 34px; } }
+  .bar .product { font-weight: 650; letter-spacing: .01em; border-left: 1px solid var(--line); padding-left: 14px; }
+  .bar .product span { color: var(--muted); font-weight: 450; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
+  .notice {
+    background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: var(--radius);
+    padding: 14px 16px; font-size: 14.5px; margin-bottom: 18px;
+  }
+  .notice strong { display: block; margin-bottom: 2px; }
+  .notice a { color: inherit; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 20px;
+  }
+  .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .crumbs:empty { display: none; }
+  h1 { font-size: 22px; line-height: 1.3; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .options { display: grid; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    text-align: left; font: inherit; color: var(--ink);
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .opt:hover, .opt:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+  .opt .t { font-weight: 620; display: block; }
+  .opt .d { color: var(--muted); font-size: 14px; display: block; }
+  .opt .chev { margin-left: auto; color: var(--muted); font-size: 20px; }
+  .ico {
+    flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .ico svg { width: 20px; height: 20px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; font-weight: 620; text-decoration: none; cursor: pointer;
+    border-radius: 10px; padding: 12px 18px; border: 1.5px solid var(--accent);
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .btn.secondary { background: transparent; color: var(--accent); }
+  .btn svg { width: 18px; height: 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .back {
+    font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0;
+    padding: 0; margin-top: 18px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .doc {
+    display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px;
+  }
+  .doc:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .doc .t { font-weight: 620; display: block; }
+  .doc .d { color: var(--muted); font-size: 13.5px; display: block; }
+  ol.steps { padding-left: 22px; margin: 10px 0 0; }
+  ol.steps li { margin: 0 0 8px; padding-left: 4px; }
+  label { display: block; font-weight: 620; margin: 18px 0 6px; }
+  textarea, input[type=text], input[type=email] {
+    width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+  .hint { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .hours { font-size: 14px; color: var(--muted); margin-top: 16px; }
+  .hours b { color: var(--ink); }
+  footer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 24px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <img src="files/logo.png" alt="Trelleborg">
+    <div class="product">SafePilot P3 <span>Support</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="notice" id="panama">
+    <strong>In the Panama Canal and need urgent help?</strong>
+    If you are currently in the Panama Canal or about to arrive there and your request is very urgent, you may also contact our local agent in Panama:
+    Anschuetz Panama, S. de R.L. — <a href="mailto:panama.service@anschuetz.com">panama.service@anschuetz.com</a>, <a href="tel:+5073035500">+507 3035500</a>.
+    Please note that if your product is out of warranty, the agent may charge an additional fee for their service.
+  </div>
+
+  <div class="card" id="view" aria-live="polite"></div>
+
+  <footer>
+    Licenses and general questions: <a href="mailto:safepilotp3@trelleborg.com">safepilotp3@trelleborg.com</a>
+  </footer>
+</main>
+
+<script>
+// ---------------------------------------------------------------------------
+// SETTINGS
+// ---------------------------------------------------------------------------
+const SUPPORT_EMAIL = 'safepilotp3@trelleborg.com';
+// Optional: WhatsApp number in international format without + or spaces, e.g. '4512345678'.
+// When filled in, a "Message us on WhatsApp" button appears next to the email button.
+const WHATSAPP_NUMBER = '';
+const HOURS = { tz: 'Europe/Copenhagen', open: 8, close: 17, days: [1, 2, 3, 4, 5] };
+
+const FILES = {
+  chart: { href: 'files/SafePilot P3 chart installation.pdf', title: 'Chart installation manual', desc: 'NAVTOR AVCS ENC using NAVSTICK with SafePilot (PDF)' },
+  antenna: { href: 'files/SafePilot P3 GNSS antenna check.pdf', title: 'GNSS antenna check', desc: '7-step measurement guide (PDF)' },
+  waterproof: { href: 'files/SafePilot P3 GNSS antenna waterproofing.pdf', title: 'GNSS antenna waterproofing', desc: 'Vulcanizing and mastic tape guide (PDF)' },
+  install: { href: 'https://safepilot.eu/manuals/Linked_Manuals/P3_Manual.pdf', title: 'SafePilot P3 installation manual', desc: 'Full installation guide (PDF)' },
+  safecaptain: { href: 'https://safepilot.eu/manuals/SafeCaptain-User-Guide.pdf', title: 'SafeCaptain User Guide', desc: 'How to register and use SafeCaptain (PDF)' },
+};
+
+// ---------------------------------------------------------------------------
+// Icons
+// ---------------------------------------------------------------------------
+const I = {
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2"/></svg>',
+  signal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/><path d="M2 9a14.5 14.5 0 0 1 20 0"/></svg>',
+  wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-5-5L13 2l2 2-2 2 2 2 2-2 2 2"/></svg>',
+  install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M12 7v5M9.5 9.5 12 12l2.5-2.5"/></svg>',
+  renew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',
+  captain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+  other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.1c-.2.7-1.4 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1a16 16 0 0 1-1.6-.6 12.6 12.6 0 0 1-4.9-4.3c-.4-.6-.9-1.5-.9-2.4 0-.9.5-1.4.7-1.6.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .5.4l.7 1.7c.1.1.1.3 0 .4l-.2.4-.4.4c-.1.1-.2.3-.1.5.2.3.7 1.1 1.4 1.8.9.8 1.7 1.1 2 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.3.1.1.1.5-.1 1.1z"/></svg>',
+};
+
+// ---------------------------------------------------------------------------
+// Flow
+// ---------------------------------------------------------------------------
+const NODES = {
+  root: {
+    title: 'How can we help you?',
+    lead: 'Choose the topic that best matches your request.',
+    options: [
+      { to: 'license', icon: 'key', t: 'License / Software', d: 'License renewal, charts, SafeCaptain' },
+      { to: 'hardware', icon: 'signal', t: 'Hardware / Signal', d: 'Signal loss and other faults' },
+      { to: 'install', icon: 'install', t: 'New installation', d: 'Installing SafePilot P3 from scratch' },
+    ],
+  },
+  license: {
+    crumb: 'License / Software',
+    title: 'How can we help you with your license or software?',
+    options: [
+      { to: 'renew', icon: 'renew', t: 'License renewal', d: 'Prices and renewal' },
+      { to: 'chart', icon: 'map', t: 'Chart installation', d: 'How to install charts' },
+      { to: 'safecaptain', icon: 'captain', t: 'SafeCaptain guide', d: 'How to register and use SafeCaptain' },
+      { to: 'other', icon: 'other', t: 'Other', d: 'Something else about licenses or software' },
+    ],
+  },
+  hardware: {
+    crumb: 'Hardware / Signal',
+    title: 'Are you experiencing signal loss, or is there another fault?',
+    options: [
+      { to: 'signal', icon: 'signal', t: 'Signal loss', d: 'GNSS signal lost or unstable' },
+      { to: 'fault', icon: 'wrench', t: 'Other fault', d: 'Any other hardware problem' },
+    ],
+  },
+};
+
+const stack = [];
+const view = document.getElementById('view');
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+function isOpen(d = new Date()) {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: HOURS.tz, weekday: 'short', hour: '2-digit', hourCycle: 'h23' }).formatToParts(d);
+  const day = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[p.find(x => x.type === 'weekday').value];
+  const h = +p.find(x => x.type === 'hour').value;
+  return HOURS.days.includes(day) && h >= HOURS.open && h < HOURS.close;
+}
+function hoursLine() {
+  return isOpen()
+    ? '<p class="hours"><b>Our team is available now.</b> Business hours: Monday–Friday, 08:00–17:00 Danish time.</p>'
+    : '<p class="hours"><b>We are currently outside business hours.</b> Our team will contact you as soon as possible between 08:00 and 17:00 Danish time, Monday–Friday.</p>';
+}
+function crumbs() {
+  return stack.map(k => (NODES[k] && NODES[k].crumb) || '').filter(Boolean).join(' › ');
+}
+function docLink(f) {
+  const ext = /^https?:/.test(f.href) ? ' target="_blank" rel="noopener"' : ' download';
+  return `<a class="doc" href="${encodeURI(f.href)}"${ext}><span class="ico">${I.pdf}</span><span><span class="t">${esc(f.title)}</span><span class="d">${esc(f.desc)}</span></span></a>`;
+}
+function backBtn() {
+  return stack.length > 1 ? '<button class="back" data-back>← Back</button>' : '';
+}
+function restartBtn() {
+  return '<button class="back" data-restart>Start over</button>';
+}
+
+function go(key, push = true) {
+  if (push) stack.push(key);
+  render(key);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  try { history.replaceState(null, '', key === 'root' ? location.pathname : '#' + key); } catch (e) {}
+}
+
+function render(key) {
+  const n = NODES[key];
+  if (n) {
+    view.innerHTML = `
+      <div class="crumbs">${esc(crumbs())}</div>
+      <h1>${esc(n.title)}</h1>
+      ${n.lead ? `<p class="lead">${esc(n.lead)}</p>` : '<p class="lead">Choose one option.</p>'}
+      <div class="options">
+        ${n.options.map(o => `<button class="opt" data-go="${o.to}"><span class="ico">${I[o.icon]}</span><span><span class="t">${esc(o.t)}</span><span class="d">${esc(o.d)}</span></span><span class="chev">›</span></button>`).join('')}
+      </div>
+      ${backBtn()}`;
+    return;
+  }
+  const c = crumbs();
+  const head = (title, lead) => `<div class="crumbs">${esc(c)}</div><h1>${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}`;
+
+  if (key === 'renew') {
+    view.innerHTML = head('License renewal', `For license prices and renewal, please email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>. Our team will reply with the current prices.`) +
+      `<div class="actions"><a class="btn" href="${mailto('License renewal request', 'Vessel name:\nIMO number:\nSafePilot P3 serial number:\n\nI would like to renew my SafePilot license. Please send me the current prices.')}">${I.mail} Email us</a></div>` +
+      `<div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
+  } else if (key === 'chart') {
+    view.innerHTML = head('Chart installation', 'Please download the chart installation manual and follow the steps in order.') +
+      docLink(FILES.chart) + done();
+  } else if (key === 'safecaptain') {
+    view.innerHTML = head('SafeCaptain guide', 'The SafeCaptain User Guide explains how to register and how to use SafeCaptain.') +
+      docLink(FILES.safecaptain) + done();
+  } else if (key === 'install') {
+    view.innerHTML = head('New installation', 'Please download the SafePilot P3 installation manual and follow the steps in order.') +
+      docLink(FILES.install) + done();
+  } else if (key === 'signal') {
+    view.innerHTML = head('Signal loss', 'Please carry out these checks step by step, then send us your results.') + `
+      <ol class="steps">
+        <li>Disconnect the antenna cable at the P3 unit input <b>P</b> and at the <b>P</b> antenna.</li>
+        <li>With a multimeter, measure between the center pin and the outer cap on the P3 unit <b>P</b> input. You should measure <b>5 VDC</b>.</li>
+        <li>If you measure 5 VDC, reconnect the antenna cable to input <b>P</b>.</li>
+        <li>If there is no 5 VDC, power cycle the P3 unit and check again. If you now measure 5 VDC, reconnect the antenna cable to input <b>P</b>.</li>
+        <li>Now go to the GNSS antenna <b>P</b>. On the cable side, measure again between the center pin and the outer cap. 5 VDC should be present.</li>
+        <li>If 5 VDC is not present, there is a connection issue or a broken/shorted cable.</li>
+        <li>If you have 5 VDC, try interchanging the <b>P</b> and <b>H</b> antennas on the compass deck. Check the Device Status page.</li>
+      </ol>
+      <p class="hint">Please also check that the antenna connectors are waterproofed as shown in the waterproofing guide.</p>
+      ${docLink(FILES.antenna)}${docLink(FILES.waterproof)}
+      ${form('Your test results', 'For example: 5 VDC at P3 input P: yes. 5 VDC at antenna P cable side: no. Device Status after swapping P and H: …', 'SafePilot P3 signal loss – test results')}`;
+  } else if (key === 'other' || key === 'fault') {
+    view.innerHTML = head(key === 'fault' ? 'Other fault' : 'Other question', 'Please briefly describe your issue. Our team will read your message and get back to you.') +
+      form('Describe your issue', 'What happened, when it started, and any error messages you see.', key === 'fault' ? 'SafePilot P3 hardware fault' : 'SafePilot P3 support request');
+  }
+}
+
+function done() {
+  return `<p class="hint" style="margin-top:16px">Still need help? <a href="#" data-goto="other">Contact our team</a>.</p><div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
+}
+
+function form(label, placeholder, subject) {
+  return `
+    <form data-form data-subject="${esc(subject)}">
+      <div class="row2">
+        <div><label for="vessel">Vessel name</label><input id="vessel" type="text" autocomplete="off"></div>
+        <div><label for="imo">IMO number</label><input id="imo" type="text" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <label for="msg">${esc(label)}</label>
+      <textarea id="msg" required placeholder="${esc(placeholder)}"></textarea>
+      <div class="actions">
+        <button class="btn" type="submit" data-via="email">${I.mail} Send by email</button>
+        ${WHATSAPP_NUMBER ? `<button class="btn secondary" type="submit" data-via="wa">${I.wa} Send on WhatsApp</button>` : ''}
+      </div>
+      <p class="hint">This opens your email app${WHATSAPP_NUMBER ? ' or WhatsApp' : ''} with your message filled in. Press send there to reach our team.</p>
+    </form>
+    ${hoursLine()}
+    <div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
+}
+
+function mailto(subject, body) {
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+let lastVia = 'email';
+view.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) return go(g.dataset.go);
+  const gt = e.target.closest('[data-goto]');
+  if (gt) { e.preventDefault(); return go(gt.dataset.goto); }
+  if (e.target.closest('[data-back]')) { stack.pop(); return go(stack[stack.length - 1], false); }
+  if (e.target.closest('[data-restart]')) { stack.length = 0; return go('root'); }
+  const v = e.target.closest('[data-via]');
+  if (v) lastVia = v.dataset.via;
+});
+view.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  const msg = f.querySelector('#msg').value.trim();
+  if (!msg) { f.querySelector('#msg').focus(); return; }
+  const topic = crumbs() + (crumbs() ? ' › ' : '') + f.dataset.subject;
+  const body = `Topic: ${topic}\nVessel name: ${f.querySelector('#vessel').value.trim()}\nIMO number: ${f.querySelector('#imo').value.trim()}\n\n${msg}`;
+  if (lastVia === 'wa' && WHATSAPP_NUMBER) {
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
+  } else {
+    location.href = mailto(f.dataset.subject, body);
+  }
+});
+
+// Start (supports links such as index.html#signal to open a topic directly)
+(function start() {
+  const parents = { license: [], hardware: [], install: [], renew: ['license'], chart: ['license'], safecaptain: ['license'], other: ['license'], signal: ['hardware'], fault: ['hardware'] };
+  const h = location.hash.slice(1);
+  stack.push('root');
+  if (parents[h]) { parents[h].forEach(p => stack.push(p)); stack.push(h); render(h); }
+  else render('root');
+})();
+</script>
+</body>
+</html>
