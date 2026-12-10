@@ -150,8 +150,7 @@
   <div class="card" id="view" aria-live="polite"></div>
 
   <footer>
-    License renewal and prices: <a href="mailto:safepilotp3@trelleborg.com">safepilotp3@trelleborg.com</a><br>
-    Technical support: <a href="mailto:support.safepilotp3@trelleborg.com">support.safepilotp3@trelleborg.com</a>
+    Licenses and support: <a href="mailto:safepilotp3@trelleborg.com">safepilotp3@trelleborg.com</a>
   </footer>
 </main>
 
@@ -160,10 +159,15 @@
 // SETTINGS
 // ---------------------------------------------------------------------------
 const LICENSE_EMAIL = 'safepilotp3@trelleborg.com';          // license prices and renewal
-const SUPPORT_EMAIL = 'support.safepilotp3@trelleborg.com';  // all other issues (contact forms)
-// Messages are delivered by FormSubmit (free, no account). The first message sends an
-// activation email to each address (LICENSE_EMAIL and SUPPORT_EMAIL); click "Activate" in it once and all messages arrive.
-const FORM_ENDPOINT = to => `https://formsubmit.co/ajax/${to}`;
+// Trial setup: everything goes to safepilotp3@trelleborg.com. Later, set this to
+// 'support.safepilotp3@trelleborg.com' and add its Web3Forms key below.
+const SUPPORT_EMAIL = 'safepilotp3@trelleborg.com';  // all other issues (contact forms)
+// Messages are delivered by Web3Forms (web3forms.com, free up to 250 messages a month).
+// Get one access key per address at web3forms.com and paste it below.
+const WEB3FORMS_KEYS = {
+  [LICENSE_EMAIL]: '6a73f78a-b9d3-4dea-bab2-8085e7670487',   // Web3Forms key for safepilotp3@trelleborg.com
+
+};
 // Optional: WhatsApp number in international format without + or spaces, e.g. '4512345678'.
 // When filled in, a "Message us on WhatsApp" button appears next to the email button.
 const WHATSAPP_NUMBER = '';
@@ -324,7 +328,7 @@ function form(label, placeholder, subject, to = SUPPORT_EMAIL) {
         <div><label for="imo">IMO number</label><input id="imo" type="text" inputmode="numeric" autocomplete="off"></div>
       </div>
       <label for="email">Your email address *</label>
-      <input id="email" type="email" autocomplete="email" required>
+      <input id="email" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required>
       <label for="msg">${esc(label)} *</label>
       <textarea id="msg" required placeholder="${esc(placeholder)}"></textarea>
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -361,8 +365,15 @@ view.addEventListener('submit', async e => {
   const val = id => f.querySelector('#' + id).value.trim();
   const status = f.querySelector('.formmsg');
   const show = (text, ok) => { status.textContent = text; status.className = 'formmsg ' + (ok ? 'ok' : 'err'); };
-  const email = val('email'), msg = val('msg');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show('Please enter a valid email address so we can reply.', false); f.querySelector('#email').focus(); return; }
+  const emailInput = f.querySelector('#email');
+  // Remove spaces and invisible characters that phones and autofill sometimes add
+  const email = emailInput.value.replace(/[\s\u00A0\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[\uFF20]/g, '@');
+  emailInput.value = email;
+  const msg = val('msg');
+  if (!email.includes('@') || email.indexOf('@') === 0 || !email.split('@').pop().includes('.')) {
+    show(email ? `Please check your email address ("${email}") so we can reply.` : 'Please enter your email address so we can reply.', false);
+    emailInput.focus(); return;
+  }
   if (!msg) { show('Please write your question or test results.', false); f.querySelector('#msg').focus(); return; }
   if (f.querySelector('.hp').value) return; // spam bot
   const topic = crumbs() + (crumbs() ? ' › ' : '') + f.dataset.subject;
@@ -379,19 +390,22 @@ view.addEventListener('submit', async e => {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 25000);
   try {
-    const res = await fetch(FORM_ENDPOINT(f.dataset.to), {
+    const key = WEB3FORMS_KEYS[f.dataset.to];
+    if (!key) throw new Error('The contact form is not set up yet.');
+    const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        _subject: `${f.dataset.subject}${val('vessel') ? ' – ' + val('vessel') : ''}`,
-        _replyto: email,
-        _template: 'table',
-        Topic: topic,
-        Email: email,
-        'Vessel name': val('vessel'),
-        'IMO number': val('imo'),
-        Message: msg,
+        access_key: key,
+        subject: `${f.dataset.subject}${val('vessel') ? ' – ' + val('vessel') : ''}`,
+        from_name: 'SafePilot P3 support page',
+        email,
+        replyto: email,
+        topic,
+        vessel_name: val('vessel'),
+        imo_number: val('imo'),
+        message: msg,
       }),
     });
     const data = await res.json().catch(() => ({}));
