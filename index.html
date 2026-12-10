@@ -117,6 +117,13 @@
   textarea:focus, input:focus { outline: none; border-color: var(--accent); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .formmsg { margin: 12px 0 0; font-size: 14.5px; }
+  .formmsg:empty { display: none; }
+  .formmsg.ok { color: var(--accent); }
+  .formmsg.err { color: #c0392b; }
+  .formmsg a { color: inherit; }
+  .btn:disabled { opacity: .6; cursor: default; }
   .hint { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
   .hours { font-size: 14px; color: var(--muted); margin-top: 16px; }
   .hours b { color: var(--ink); }
@@ -143,7 +150,8 @@
   <div class="card" id="view" aria-live="polite"></div>
 
   <footer>
-    Licenses and general questions: <a href="mailto:safepilotp3@trelleborg.com">safepilotp3@trelleborg.com</a>
+    License renewal and prices: <a href="mailto:safepilotp3@trelleborg.com">safepilotp3@trelleborg.com</a><br>
+    Technical support: <a href="mailto:support.safepilotp3@trelleborg.com">support.safepilotp3@trelleborg.com</a>
   </footer>
 </main>
 
@@ -151,7 +159,11 @@
 // ---------------------------------------------------------------------------
 // SETTINGS
 // ---------------------------------------------------------------------------
-const SUPPORT_EMAIL = 'safepilotp3@trelleborg.com';
+const LICENSE_EMAIL = 'safepilotp3@trelleborg.com';          // license prices and renewal
+const SUPPORT_EMAIL = 'support.safepilotp3@trelleborg.com';  // all other issues (contact forms)
+// Messages are delivered by FormSubmit (free, no account). The first message sends an
+// activation email to SUPPORT_EMAIL; click "Activate" in it once and all messages arrive.
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${SUPPORT_EMAIL}`;
 // Optional: WhatsApp number in international format without + or spaces, e.g. '4512345678'.
 // When filled in, a "Message us on WhatsApp" button appears next to the email button.
 const WHATSAPP_NUMBER = '';
@@ -269,8 +281,8 @@ function render(key) {
   const head = (title, lead) => `<div class="crumbs">${esc(c)}</div><h1>${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}`;
 
   if (key === 'renew') {
-    view.innerHTML = head('License renewal', `For license prices and renewal, please email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>. Our team will reply with the current prices.`) +
-      `<div class="actions"><a class="btn" href="${mailto('License renewal request', 'Vessel name:\nIMO number:\nSafePilot P3 serial number:\n\nI would like to renew my SafePilot license. Please send me the current prices.')}">${I.mail} Email us</a></div>` +
+    view.innerHTML = head('License renewal', `For license prices and renewal, please email <a href="mailto:${LICENSE_EMAIL}">${LICENSE_EMAIL}</a>. Our team will reply with the current prices.`) +
+      `<div class="actions"><a class="btn" href="${mailto('License renewal request',  'Vessel name:\nIMO number:\nSafePilot P3 serial number:\n\nI would like to renew my SafePilot license. Please send me the current prices.', LICENSE_EMAIL)}">${I.mail} Email us</a></div>` +
       `<div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
   } else if (key === 'chart') {
     view.innerHTML = head('Chart installation', 'Please download the chart installation manual and follow the steps in order.') +
@@ -297,7 +309,7 @@ function render(key) {
       ${form('Your test results', 'For example: 5 VDC at P3 input P: yes. 5 VDC at antenna P cable side: no. Device Status after swapping P and H: …', 'SafePilot P3 signal loss – test results')}`;
   } else if (key === 'other' || key === 'fault') {
     view.innerHTML = head(key === 'fault' ? 'Other fault' : 'Other question', 'Please briefly describe your issue. Our team will read your message and get back to you.') +
-      form('Describe your issue', 'What happened, when it started, and any error messages you see.', key === 'fault' ? 'SafePilot P3 hardware fault' : 'SafePilot P3 support request');
+      form('Your question', 'What happened, when it started, and any error messages you see.', key === 'fault' ? 'SafePilot P3 hardware fault' : 'SafePilot P3 support request');
   }
 }
 
@@ -307,25 +319,29 @@ function done() {
 
 function form(label, placeholder, subject) {
   return `
-    <form data-form data-subject="${esc(subject)}">
+    <form data-form data-subject="${esc(subject)}" novalidate>
       <div class="row2">
         <div><label for="vessel">Vessel name</label><input id="vessel" type="text" autocomplete="off"></div>
         <div><label for="imo">IMO number</label><input id="imo" type="text" inputmode="numeric" autocomplete="off"></div>
       </div>
-      <label for="msg">${esc(label)}</label>
+      <label for="email">Your email address *</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="msg">${esc(label)} *</label>
       <textarea id="msg" required placeholder="${esc(placeholder)}"></textarea>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="formmsg" role="status"></p>
       <div class="actions">
-        <button class="btn" type="submit" data-via="email">${I.mail} Send by email</button>
+        <button class="btn" type="submit" data-via="email">${I.mail} Send to support</button>
         ${WHATSAPP_NUMBER ? `<button class="btn secondary" type="submit" data-via="wa">${I.wa} Send on WhatsApp</button>` : ''}
       </div>
-      <p class="hint">This opens your email app${WHATSAPP_NUMBER ? ' or WhatsApp' : ''} with your message filled in. Press send there to reach our team.</p>
+      <p class="hint">Your message goes straight to our support team at ${SUPPORT_EMAIL}. We will reply to the email address you enter.</p>
     </form>
     ${hoursLine()}
     <div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
 }
 
-function mailto(subject, body) {
-  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+function mailto(subject, body, to = SUPPORT_EMAIL) {
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 let lastVia = 'email';
@@ -339,18 +355,50 @@ view.addEventListener('click', e => {
   const v = e.target.closest('[data-via]');
   if (v) lastVia = v.dataset.via;
 });
-view.addEventListener('submit', e => {
+view.addEventListener('submit', async e => {
   const f = e.target.closest('[data-form]');
   if (!f) return;
   e.preventDefault();
-  const msg = f.querySelector('#msg').value.trim();
-  if (!msg) { f.querySelector('#msg').focus(); return; }
+  const val = id => f.querySelector('#' + id).value.trim();
+  const status = f.querySelector('.formmsg');
+  const show = (text, ok) => { status.textContent = text; status.className = 'formmsg ' + (ok ? 'ok' : 'err'); };
+  const email = val('email'), msg = val('msg');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show('Please enter a valid email address so we can reply.', false); f.querySelector('#email').focus(); return; }
+  if (!msg) { show('Please write your question or test results.', false); f.querySelector('#msg').focus(); return; }
+  if (f.querySelector('.hp').value) return; // spam bot
   const topic = crumbs() + (crumbs() ? ' › ' : '') + f.dataset.subject;
-  const body = `Topic: ${topic}\nVessel name: ${f.querySelector('#vessel').value.trim()}\nIMO number: ${f.querySelector('#imo').value.trim()}\n\n${msg}`;
+  const body = `Topic: ${topic}\nEmail: ${email}\nVessel name: ${val('vessel')}\nIMO number: ${val('imo')}\n\n${msg}`;
+
   if (lastVia === 'wa' && WHATSAPP_NUMBER) {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
-  } else {
-    location.href = mailto(f.dataset.subject, body);
+    return;
+  }
+
+  const btns = f.querySelectorAll('button[type=submit]');
+  btns.forEach(b => b.disabled = true);
+  show('Sending…', true);
+  try {
+    const res = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: `${f.dataset.subject}${val('vessel') ? ' – ' + val('vessel') : ''}`,
+        _replyto: email,
+        _template: 'table',
+        Topic: topic,
+        Email: email,
+        'Vessel name': val('vessel'),
+        'IMO number': val('imo'),
+        Message: msg,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
+    f.innerHTML = `<p class="formmsg ok" style="font-size:16px">Thank you, your message has been sent to our support team. We will reply to <b>${esc(email)}</b>.</p>`;
+  } catch (err) {
+    btns.forEach(b => b.disabled = false);
+    status.className = 'formmsg err';
+    status.innerHTML = `Sorry, the message could not be sent. Please <a href="${mailto(f.dataset.subject, body)}">email us directly</a> instead.`;
   }
 });
 
