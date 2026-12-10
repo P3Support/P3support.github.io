@@ -162,8 +162,8 @@
 const LICENSE_EMAIL = 'safepilotp3@trelleborg.com';          // license prices and renewal
 const SUPPORT_EMAIL = 'support.safepilotp3@trelleborg.com';  // all other issues (contact forms)
 // Messages are delivered by FormSubmit (free, no account). The first message sends an
-// activation email to SUPPORT_EMAIL; click "Activate" in it once and all messages arrive.
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${SUPPORT_EMAIL}`;
+// activation email to each address (LICENSE_EMAIL and SUPPORT_EMAIL); click "Activate" in it once and all messages arrive.
+const FORM_ENDPOINT = to => `https://formsubmit.co/ajax/${to}`;
 // Optional: WhatsApp number in international format without + or spaces, e.g. '4512345678'.
 // When filled in, a "Message us on WhatsApp" button appears next to the email button.
 const WHATSAPP_NUMBER = '';
@@ -281,9 +281,8 @@ function render(key) {
   const head = (title, lead) => `<div class="crumbs">${esc(c)}</div><h1>${esc(title)}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}`;
 
   if (key === 'renew') {
-    view.innerHTML = head('License renewal', `For license prices and renewal, please email <a href="mailto:${LICENSE_EMAIL}">${LICENSE_EMAIL}</a>. Our team will reply with the current prices.`) +
-      `<div class="actions"><a class="btn" href="${mailto('License renewal request',  'Vessel name:\nIMO number:\nSafePilot P3 serial number:\n\nI would like to renew my SafePilot license. Please send me the current prices.', LICENSE_EMAIL)}">${I.mail} Email us</a></div>` +
-      `<div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
+    view.innerHTML = head('License renewal', 'Send us your request below and our license team will reply with the current prices.') +
+      form('Your question', 'For example: license renewal for 1 unit, current expiry date, serial number.', 'SafePilot P3 license renewal', LICENSE_EMAIL);
   } else if (key === 'chart') {
     view.innerHTML = head('Chart installation', 'Please download the chart installation manual and follow the steps in order.') +
       docLink(FILES.chart) + done();
@@ -317,9 +316,9 @@ function done() {
   return `<p class="hint" style="margin-top:16px">Still need help? <a href="#" data-goto="other">Contact our team</a>.</p><div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
 }
 
-function form(label, placeholder, subject) {
+function form(label, placeholder, subject, to = SUPPORT_EMAIL) {
   return `
-    <form data-form data-subject="${esc(subject)}" novalidate>
+    <form data-form data-subject="${esc(subject)}" data-to="${esc(to)}" novalidate>
       <div class="row2">
         <div><label for="vessel">Vessel name</label><input id="vessel" type="text" autocomplete="off"></div>
         <div><label for="imo">IMO number</label><input id="imo" type="text" inputmode="numeric" autocomplete="off"></div>
@@ -334,7 +333,7 @@ function form(label, placeholder, subject) {
         <button class="btn" type="submit" data-via="email">${I.mail} Send to support</button>
         ${WHATSAPP_NUMBER ? `<button class="btn secondary" type="submit" data-via="wa">${I.wa} Send on WhatsApp</button>` : ''}
       </div>
-      <p class="hint">Your message goes straight to our support team at ${SUPPORT_EMAIL}. We will reply to the email address you enter.</p>
+      <p class="hint">Your message goes straight to our team at ${esc(to)}. We will reply to the email address you enter.</p>
     </form>
     ${hoursLine()}
     <div>${backBtn()} &nbsp; ${restartBtn()}</div>`;
@@ -378,7 +377,7 @@ view.addEventListener('submit', async e => {
   btns.forEach(b => b.disabled = true);
   show('Sending…', true);
   try {
-    const res = await fetch(FORM_ENDPOINT, {
+    const res = await fetch(FORM_ENDPOINT(f.dataset.to), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
@@ -394,11 +393,11 @@ view.addEventListener('submit', async e => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
-    f.innerHTML = `<p class="formmsg ok" style="font-size:16px">Thank you, your message has been sent to our support team. We will reply to <b>${esc(email)}</b>.</p>`;
+    f.innerHTML = `<p class="formmsg ok" style="font-size:16px">Thank you, your message has been sent to our team. We will reply to <b>${esc(email)}</b>.</p>`;
   } catch (err) {
     btns.forEach(b => b.disabled = false);
     status.className = 'formmsg err';
-    status.innerHTML = `Sorry, the message could not be sent. Please <a href="${mailto(f.dataset.subject, body)}">email us directly</a> instead.`;
+    status.innerHTML = `Sorry, the message could not be sent. Please <a href="${mailto(f.dataset.subject, body, f.dataset.to)}">email us directly</a> instead.`;
   }
 });
 
